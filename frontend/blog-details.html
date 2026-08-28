@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blog Post | Piyush Kumar Singh</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body class="py-5">
+
+  <nav class="navbar navbar-expand-lg fixed-top navbar-custom">
+    <div class="container">
+      <a class="navbar-brand navbar-brand-logo" href="/">
+        PIYUSH<span class="dot">.</span>
+      </a>
+      <a href="/#blog" class="btn btn-outline-custom btn-sm">
+        <i class="bi bi-arrow-left me-1"></i> Back to Articles
+      </a>
+    </div>
+  </nav>
+
+  <main class="container py-5 mt-4" id="blog-container">
+    <div class="text-center py-5">
+      <div class="spinner-border text-info" role="status"></div>
+      <p class="text-muted mt-2">Loading article...</p>
+    </div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const slug = urlParams.get('slug');
+
+      if (!slug) {
+        window.location.href = '/#blog';
+        return;
+      }
+
+      try {
+        const res = await ApiClient.getBlogBySlug(slug);
+        const b = res.data;
+        if (!b) {
+          document.getElementById('blog-container').innerHTML = '<div class="alert alert-danger">Article not found</div>';
+          return;
+        }
+
+        document.title = `${b.title} | Piyush Kumar Singh`;
+        document.getElementById('blog-container').innerHTML = `
+          <div class="max-w-3xl mx-auto">
+            <a href="/#blog" class="text-accent text-decoration-none font-weight-bold d-block mb-3"><i class="bi bi-arrow-left me-1"></i> Back to Blog</a>
+            <div class="d-flex align-items-center gap-3 text-muted small mb-3">
+              <span class="badge bg-primary bg-opacity-25 text-accent">${b.category}</span>
+              <span>${new Date(b.publishedDate).toLocaleDateString()}</span>
+              <span>${b.readingTime}</span>
+            </div>
+            <h1 class="display-5 font-weight-bold text-gradient mb-4">${b.title}</h1>
+            <p class="lead text-secondary mb-5">${b.excerpt}</p>
+            <div class="glass-card p-4 p-md-5 text-secondary article-content">
+              ${b.content}
+            </div>
+          </div>
+        `;
+      } catch (err) {
+        document.getElementById('blog-container').innerHTML = `<div class="alert alert-danger">Error: ${err.message}</div>`;
+      }
+    });
+  </script>
+</body>
+</html>

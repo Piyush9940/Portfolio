@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin CMS Dashboard | Piyush Kumar Singh</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .cursor-grab { cursor: grab; }
+    .opacity-50 { opacity: 0.5; }
+  </style>
+</head>
+<body class="bg-primary text-primary">
+
+  <!-- Login Modal Overlay -->
+  <div id="login-overlay" class="position-fixed top-0 start-0 w-100 h-100 bg-black bg-opacity-85 d-flex align-items-center justify-content-center" style="z-index: 2000;">
+    <div class="glass-card p-4 p-md-5 max-w-md w-100 mx-3">
+      <div class="text-center mb-4">
+        <h3 class="font-weight-bold text-gradient">PIYUSH CMS<span class="text-accent">.</span></h3>
+        <p class="text-secondary small">Enter administrator credentials to manage portfolio content</p>
+      </div>
+
+      <form id="login-form">
+        <div class="mb-3">
+          <label class="form-label text-secondary small font-weight-bold">Email Address</label>
+          <input type="email" id="login-email" class="form-control bg-secondary bg-opacity-10 text-primary border-secondary" required value="piyushm232103@gmail.com">
+        </div>
+        <div class="mb-4">
+          <label class="form-label text-secondary small font-weight-bold">Password</label>
+          <input type="password" id="login-password" class="form-control bg-secondary bg-opacity-10 text-primary border-secondary" required value="Admin@Piyush2026">
+        </div>
+        <button type="submit" class="btn btn-primary-custom w-100 justify-content-center py-2"><i class="bi bi-box-arrow-in-right me-2"></i> Authenticate Login</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main Admin Dashboard Content -->
+  <div id="admin-content" style="display: none;">
+    <nav class="navbar navbar-expand-lg navbar-custom border-bottom border-secondary border-opacity-10">
+      <div class="container-fluid px-4">
+        <a class="navbar-brand navbar-brand-logo" href="/admin">
+          PIYUSH <span class="badge bg-primary bg-opacity-25 text-accent ms-2">CMS</span>
+        </a>
+        <div class="d-flex align-items-center gap-3 ms-auto">
+          <a href="/" target="_blank" class="btn btn-outline-custom btn-sm"><i class="bi bi-eye me-1"></i> View Live Site</a>
+          <button id="logout-btn" class="btn btn-outline-danger btn-sm"><i class="bi bi-power me-1"></i> Logout</button>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container-fluid px-4 py-4">
+      <div class="row g-4">
+
+        <!-- Sidebar Navigation -->
+        <div class="col-lg-3 col-xl-2">
+          <div class="glass-card p-3 sticky-top" style="top: 90px;">
+            <div class="nav flex-column nav-pills gap-1">
+              <a href="#" class="admin-nav-link nav-link active" data-tab="dashboard"><i class="bi bi-speedometer2 me-2"></i> Overview</a>
+              <a href="#" class="admin-nav-link nav-link" data-tab="profile"><i class="bi bi-person-badge me-2"></i> Profile & Resume</a>
+              <a href="#" class="admin-nav-link nav-link" data-tab="sections"><i class="bi bi-layers me-2"></i> Homepage Sections</a>
+              <a href="#" class="admin-nav-link nav-link" data-tab="projects"><i class="bi bi-code-square me-2"></i> Projects</a>
+              <a href="#" class="admin-nav-link nav-link" data-tab="skills"><i class="bi bi-cpu me-2"></i> Skills</a>
+              <a href="#" class="admin-nav-link nav-link" data-tab="experience"><i class="bi bi-briefcase me-2"></i> Experience</a>
+              <a href="#" class="admin-nav-link nav-link" data-tab="education"><i class="bi bi-mortarboard me-2"></i> Education</a>
+              <a href="#" class="admin-nav-link nav-link" data-tab="achievements"><i class="bi bi-award me-2"></i> Achievements</a>
+              <a href="#" class="admin-nav-link nav-link" data-tab="hackathons"><i class="bi bi-laptop me-2"></i> Hackathons</a>
+              <a href="#" class="admin-nav-link nav-link" data-tab="messages"><i class="bi bi-envelope me-2"></i> Messages</a>
+              <a href="#" class="admin-nav-link nav-link" data-tab="settings"><i class="bi bi-gear me-2"></i> Settings</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Main Content Panes -->
+        <div class="col-lg-9 col-xl-10">
+
+          <!-- 1. Overview Tab -->
+          <div class="tab-pane-cms" id="tab-dashboard">
+            <h3 class="text-gradient font-weight-bold mb-4">Dashboard Analytics & Overview</h3>
+            <div class="row g-4 mb-4">
+              <div class="col-md-3">
+                <div class="glass-card p-4 text-center">
+                  <i class="bi bi-code-square display-5 text-accent mb-2"></i>
+                  <h2 class="display-6 font-weight-bold text-primary mb-0" id="stat-count-projects">0</h2>
+                  <small class="text-muted">Total Projects</small>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="glass-card p-4 text-center">
+                  <i class="bi bi-cpu display-5 text-accent mb-2"></i>
+                  <h2 class="display-6 font-weight-bold text-primary mb-0" id="stat-count-skills">0</h2>
+                  <small class="text-muted">Skills Listed</small>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="glass-card p-4 text-center">
+                  <i class="bi bi-trophy display-5 text-accent mb-2"></i>
+                  <h2 class="display-6 font-weight-bold text-primary mb-0" id="stat-count-hackathons">0</h2>
+                  <small class="text-muted">Hackathons</small>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="glass-card p-4 text-center">
+                  <i class="bi bi-envelope display-5 text-accent mb-2"></i>
+                  <h2 class="display-6 font-weight-bold text-primary mb-0" id="stat-count-messages">0</h2>
+                  <small class="text-muted">Contact Messages</small>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Profile & Resume Tab -->
+          <div class="tab-pane-cms" id="tab-profile" style="display: none;">
+            <h3 class="text-gradient font-weight-bold mb-4">Manage Personal Profile & Active Resume</h3>
+
+            <div class="glass-card p-4 mb-4">
+              <h5 class="text-accent mb-3">Resume Upload</h5>
+              <form id="resume-upload-form" class="d-flex align-items-center gap-3">
+                <input type="file" id="resume-file-input" class="form-control bg-secondary bg-opacity-10 text-primary border-secondary" accept=".pdf,.doc,.docx" required>
+                <button type="submit" class="btn btn-primary-custom text-nowrap"><i class="bi bi-upload me-1"></i> Upload Resume</button>
+              </form>
+              <div class="mt-2 text-muted small">Current Resume Link: <a id="current-resume-link" href="#" target="_blank" class="text-accent">View Active PDF</a></div>
+            </div>
+
+            <div class="glass-card p-4">
+              <h5 class="text-accent mb-3">Profile Information</h5>
+              <form id="profile-form">
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label text-secondary small">Full Name</label>
+                    <input type="text" id="admin-profile-name" class="form-control bg-secondary bg-opacity-10 text-primary border-secondary">
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label text-secondary small">Professional Title</label>
+                    <input type="text" id="admin-profile-headline" class="form-control bg-secondary bg-opacity-10 text-primary border-secondary">
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label text-secondary small">Short Bio</label>
+                    <textarea id="admin-profile-shortBio" rows="3" class="form-control bg-secondary bg-opacity-10 text-primary border-secondary"></textarea>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label text-secondary small">Email</label>
+                    <input type="email" id="admin-profile-email" class="form-control bg-secondary bg-opacity-10 text-primary border-secondary">
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label text-secondary small">Phone</label>
+                    <input type="text" id="admin-profile-phone" class="form-control bg-secondary bg-opacity-10 text-primary border-secondary">
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label text-secondary small">Location</label>
+                    <input type="text" id="admin-profile-location" class="form-control bg-secondary bg-opacity-10 text-primary border-secondary">
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label text-secondary small">GitHub URL</label>
+                    <input type="url" id="admin-profile-github" class="form-control bg-secondary bg-opacity-10 text-primary border-secondary">
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label text-secondary small">LinkedIn URL</label>
+                    <input type="url" id="admin-profile-linkedin" class="form-control bg-secondary bg-opacity-10 text-primary border-secondary">
+                  </div>
+                  <div class="col-12">
+                    <button type="submit" class="btn btn-primary-custom"><i class="bi bi-save me-1"></i> Save Profile Changes</button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- 3. Sections Drag & Drop Tab -->
+          <div class="tab-pane-cms" id="tab-sections" style="display: none;">
+            <h3 class="text-gradient font-weight-bold mb-2">Homepage Sections Manager</h3>
+            <p class="text-secondary mb-4">Drag to reorder sections. Toggle switches to instantly enable or hide sections on the live public homepage.</p>
+            <div id="sections-drag-list"></div>
+          </div>
+
+          <!-- 4. Projects Tab -->
+          <div class="tab-pane-cms" id="tab-projects" style="display: none;">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+              <h3 class="text-gradient font-weight-bold mb-0">Projects Manager</h3>
+            </div>
+
+            <div class="table-responsive glass-card p-3 mb-4">
+              <table class="table table-dark table-hover align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>Title</th>
+                    <th>Status</th>
+                    <th>Categories</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="projects-table-body"></tbody>
+              </table>
+            </div>
+
+            <!-- Create New Project Form -->
+            <div class="glass-card p-4">
+              <h5 class="text-accent mb-3"><i class="bi bi-plus-circle me-1"></i> Add New Project</h5>
+              <form id="add-project-form">
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label text-secondary small">Project Title *</label>
+                    <input type="text" id="new-proj-title" class="form-control bg-secondary bg-opacity-10 text-primary border-secondary" required placeholder="AI Smart System">
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label text-secondary small">Status *</label>
+                    <select id="new-proj-status" class="form-select bg-secondary bg-opacity-10 text-primary border-secondary">
+                      <option value="Completed">Completed</option>
+                      <option value="In Development">In Development</option>
+                      <option value="Ongoing">Ongoing</option>
+                    </select>
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label text-secondary small">Short Description *</label>
+                    <textarea id="new-proj-desc" rows="2" class="form-control bg-secondary bg-opacity-10 text-primary border-secondary" required></textarea>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label text-secondary small">Technologies (comma separated)</label>
+                    <input type="text" id="new-proj-tech" class="form-control bg-secondary bg-opacity-10 text-primary border-secondary" placeholder="Node.js, Express, PyTorch">
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label text-secondary small">Categories (comma separated)</label>
+                    <input type="text" id="new-proj-cat" class="form-control bg-secondary bg-opacity-10 text-primary border-secondary" placeholder="AI/ML, Backend, Real-Time">
+                  </div>
+                  <div class="col-12">
+                    <button type="submit" class="btn btn-primary-custom"><i class="bi bi-plus-lg me-1"></i> Create Project</button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- 5. Skills Tab -->
+          <div class="tab-pane-cms" id="tab-skills" style="display: none;">
+            <h3 class="text-gradient font-weight-bold mb-4">Skills Manager</h3>
+            <div class="table-responsive glass-card p-3 mb-4">
+              <table class="table table-dark table-hover align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>Skill Name</th>
+                    <th>Category</th>
+                    <th>Experience</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="skills-table-body"></tbody>
+              </table>
+            </div>
+
+            <!-- Create New Skill Form -->
+            <div class="glass-card p-4">
+              <h5 class="text-accent mb-3"><i class="bi bi-plus-circle me-1"></i> Add New Skill</h5>
+              <form id="add-skill-form">
+                <div class="row g-3">
+                  <div class="col-md-4">
+                    <label class="form-label text-secondary small">Skill Name *</label>
+                    <input type="text" id="new-skill-name" class="form-control bg-secondary bg-opacity-10 text-primary border-secondary" required placeholder="FastAPI">
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label text-secondary small">Category *</label>
+                    <select id="new-skill-cat" class="form-select bg-secondary bg-opacity-10 text-primary border-secondary">
+                      <option value="Programming">Programming</option>
+                      <option value="Backend & Database">Backend & Database</option>
+                      <option value="AI / ML">AI / ML</option>
+                      <option value="Tools & Cloud">Tools & Cloud</option>
+                    </select>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label text-secondary small">Years / Experience</label>
+                    <input type="text" id="new-skill-years" class="form-control bg-secondary bg-opacity-10 text-primary border-secondary" placeholder="2+ years">
+                  </div>
+                  <div class="col-12">
+                    <button type="submit" class="btn btn-primary-custom"><i class="bi bi-plus-lg me-1"></i> Add Skill</button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- 6. Experience Tab -->
+          <div class="tab-pane-cms" id="tab-experience" style="display: none;">
+            <h3 class="text-gradient font-weight-bold mb-4">Experience & Leadership Manager</h3>
+            <div class="table-responsive glass-card p-3 mb-4">
+              <table class="table table-dark table-hover align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>Role / Title</th>
+                    <th>Organization</th>
+                    <th>Dates</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="experience-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 7. Education Tab -->
+          <div class="tab-pane-cms" id="tab-education" style="display: none;">
+            <h3 class="text-gradient font-weight-bold mb-4">Education Manager</h3>
+            <div class="table-responsive glass-card p-3 mb-4">
+              <table class="table table-dark table-hover align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>Degree</th>
+                    <th>Institution</th>
+                    <th>Period</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="education-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 8. Achievements Tab -->
+          <div class="tab-pane-cms" id="tab-achievements" style="display: none;">
+            <h3 class="text-gradient font-weight-bold mb-4">Achievements & Awards Manager</h3>
+            <div class="table-responsive glass-card p-3 mb-4">
+              <table class="table table-dark table-hover align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>Title</th>
+                    <th>Issuer / Event</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="achievements-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 9. Hackathons Tab -->
+          <div class="tab-pane-cms" id="tab-hackathons" style="display: none;">
+            <h3 class="text-gradient font-weight-bold mb-4">Hackathon Track Record Manager</h3>
+            <div class="table-responsive glass-card p-3 mb-4">
+              <table class="table table-dark table-hover align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>Hackathon Name</th>
+                    <th>Organizer & Location</th>
+                    <th>Position</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="hackathons-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 10. Messages Inbox Tab -->
+          <div class="tab-pane-cms" id="tab-messages" style="display: none;">
+            <h3 class="text-gradient font-weight-bold mb-4">Inbound Messages Inbox</h3>
+            <div class="table-responsive glass-card p-3">
+              <table class="table table-dark table-hover align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>From</th>
+                    <th>Subject & Message</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="messages-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 11. Settings Tab -->
+          <div class="tab-pane-cms" id="tab-settings" style="display: none;">
+            <h3 class="text-gradient font-weight-bold mb-4">Global Site Settings</h3>
+            <form id="settings-form" class="glass-card p-4">
+              <div class="mb-3">
+                <label class="form-label text-secondary">Site Title</label>
+                <input type="text" id="admin-site-title" class="form-control bg-secondary bg-opacity-10 text-primary border-secondary">
+              </div>
+              <div class="mb-4">
+                <label class="form-label text-secondary">SEO Meta Description</label>
+                <textarea id="admin-meta-desc" rows="3" class="form-control bg-secondary bg-opacity-10 text-primary border-secondary"></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary-custom"><i class="bi bi-save me-1"></i> Save Global Settings</button>
+            </form>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

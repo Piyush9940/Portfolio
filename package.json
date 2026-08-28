@@ -1,0 +1,22 @@
+{
+  "name": "piyush-portfolio-platform",
+  "version": "1.0.0",
+  "description": "Production-Ready Full-Stack Personal Portfolio & Admin CMS for Piyush Kumar Singh",
+  "main": "backend/src/server.js",
+  "scripts": {
+    "start": "node backend/src/server.js",
+    "server": "nodemon backend/src/server.js",
+    "seed": "node backend/seed/seed.js",
+    "dev": "node backend/src/server.js"
+  },
+  "keywords": [
+    "portfolio",
+    "express",
+    "mongodb",
+    "vanilla-js",
+    "bootstrap",
+    "admin-cms"
+  ],
+  "author": "Piyush Kumar Singh",
+  "license": "MIT"
+}
