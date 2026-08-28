@@ -8,8 +8,65 @@ document.addEventListener('DOMContentLoaded', () => {
   initBackToTop();
   initScrollReveal();
   initTerminalTyping();
+  initMobileNavAutoClose();
+  initScrollSpy();
   initCopyEmail();
 });
+
+// Mobile Navbar Auto Close on Link Click
+function initMobileNavAutoClose() {
+  const navbarCollapse = document.getElementById('navbarContent');
+  if (!navbarCollapse) return;
+
+  document.addEventListener('click', (e) => {
+    const isNavLink = e.target.closest('.nav-link') || e.target.closest('.btn-outline-custom');
+    if (isNavLink && navbarCollapse.classList.contains('show')) {
+      const bsCollapse = bootstrap.Collapse.getInstance(navbarCollapse) || new bootstrap.Collapse(navbarCollapse);
+      bsCollapse.hide();
+    }
+  });
+}
+
+// ScrollSpy Active Link Highlighter
+function initScrollSpy() {
+  window.addEventListener('scroll', () => {
+    const sections = document.querySelectorAll('header[id], section[id]');
+    const navLinks = document.querySelectorAll('#dynamic-nav-links .nav-link');
+    let currentSectionId = '';
+
+    sections.forEach((sec) => {
+      const sectionTop = sec.offsetTop - 120;
+      const sectionHeight = sec.offsetHeight;
+      if (window.scrollY >= sectionTop && window.scrollY < sectionTop + sectionHeight) {
+        currentSectionId = sec.getAttribute('id');
+      }
+    });
+
+    if (currentSectionId) {
+      navLinks.forEach((link) => {
+        link.classList.remove('active');
+        if (link.getAttribute('href') === `#${currentSectionId}`) {
+          link.classList.add('active');
+        }
+      });
+    }
+  });
+}
+
+// Copy Email Utility (Delegated)
+function initCopyEmail() {
+  document.addEventListener('click', (e) => {
+    const copyBtn = e.target.closest('#copy-email-btn');
+    if (!copyBtn) return;
+
+    const email = 'piyushm232103@gmail.com';
+    navigator.clipboard.writeText(email).then(() => {
+      showToast('Email copied to clipboard!', 'success');
+    }).catch(() => {
+      showToast(`Email: ${email}`, 'info');
+    });
+  });
+}
 
 // Theme Management
 function initThemeToggle() {
@@ -107,20 +164,7 @@ function initTerminalTyping() {
   terminalCode.textContent = codeSnippet;
 }
 
-// Copy Email Utility
-function initCopyEmail() {
-  const copyBtn = document.getElementById('copy-email-btn');
-  if (!copyBtn) return;
 
-  copyBtn.addEventListener('click', () => {
-    const email = 'piyushm232103@gmail.com';
-    navigator.clipboard.writeText(email).then(() => {
-      showToast('Email copied to clipboard!', 'success');
-    }).catch(() => {
-      showToast('Email: piyushm232103@gmail.com', 'info');
-    });
-  });
-}
 
 // Global Toast Utility
 function showToast(message, type = 'info') {

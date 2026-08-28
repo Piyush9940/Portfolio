@@ -53,15 +53,23 @@ function renderHero(profile) {
   if (headlineEl) headlineEl.textContent = profile.headline || 'Full Stack Developer | Backend Specialist | AI & Scalable Systems';
   if (bioEl) bioEl.textContent = profile.shortBio || 'Full Stack Developer and AI/ML practitioner building scalable, AI-enabled web applications, real-time systems, and intelligent platforms.';
   
-  if (resumeBtn && profile.resumeUrl) {
-    resumeBtn.href = profile.resumeUrl;
+  if (resumeBtn) {
+    if (profile.resumeUrl) {
+      resumeBtn.href = profile.resumeUrl;
+    } else {
+      resumeBtn.href = '#contact';
+    }
   }
-  if (githubBtn && profile.github) {
-    githubBtn.href = profile.github;
-  }
-  if (linkedinBtn && profile.linkedin) {
-    linkedinBtn.href = profile.linkedin;
-  }
+  if (githubBtn && profile.github) githubBtn.href = profile.github;
+  if (linkedinBtn && profile.linkedin) linkedinBtn.href = profile.linkedin;
+
+  const footGithub = document.getElementById('footer-github-link');
+  const footLinkedin = document.getElementById('footer-linkedin-link');
+  const footEmail = document.getElementById('footer-email-link');
+
+  if (footGithub && profile.github) footGithub.href = profile.github;
+  if (footLinkedin && profile.linkedin) footLinkedin.href = profile.linkedin;
+  if (footEmail && profile.email) footEmail.href = `mailto:${profile.email}`;
 }
 
 // 3. Render Sections in Database Specified Order
@@ -128,6 +136,16 @@ async function renderSectionsInOrder(sections, profile) {
   initContactFormSubmit();
   if (typeof initScrollReveal === 'function') {
     initScrollReveal();
+  }
+
+  // Seamless Hash Navigation after dynamic mount
+  if (window.location.hash) {
+    const targetEl = document.querySelector(window.location.hash);
+    if (targetEl) {
+      setTimeout(() => {
+        targetEl.scrollIntoView({ behavior: 'smooth' });
+      }, 150);
+    }
   }
 }
 

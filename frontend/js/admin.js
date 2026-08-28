@@ -61,23 +61,42 @@ async function initAdminAuth() {
   }
 }
 
-// Tab Navigation
+// Tab Navigation with URL Hash Deep-Linking
 function initTabNavigation() {
   const navLinks = document.querySelectorAll('.admin-nav-link');
   const tabPanes = document.querySelectorAll('.tab-pane-cms');
 
+  function switchTab(targetTab) {
+    navLinks.forEach((l) => {
+      if (l.getAttribute('data-tab') === targetTab) {
+        l.classList.add('active');
+      } else {
+        l.classList.remove('active');
+      }
+    });
+    tabPanes.forEach((p) => (p.style.display = 'none'));
+
+    const pane = document.getElementById(`tab-${targetTab}`);
+    if (pane) pane.style.display = 'block';
+    window.location.hash = targetTab;
+  }
+
   navLinks.forEach((link) => {
     link.addEventListener('click', (e) => {
       e.preventDefault();
-      navLinks.forEach((l) => l.classList.remove('active'));
-      tabPanes.forEach((p) => (p.style.display = 'none'));
-
-      link.classList.add('active');
       const targetTab = link.getAttribute('data-tab');
-      const pane = document.getElementById(`tab-${targetTab}`);
-      if (pane) pane.style.display = 'block';
+      switchTab(targetTab);
     });
   });
+
+  // Activate tab from URL hash on load (e.g. /admin#skills)
+  const initialHash = window.location.hash.replace('#', '');
+  if (initialHash) {
+    const matchingLink = document.querySelector(`.admin-nav-link[data-tab="${initialHash}"]`);
+    if (matchingLink) {
+      switchTab(initialHash);
+    }
+  }
 }
 
 // Main CMS Data Loader
