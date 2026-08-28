@@ -5,16 +5,8 @@ const ApiError = require('../utils/apiError');
 const { fallbackSkills } = require('../utils/dbFallbackData');
 
 const getSkills = asyncWrapper(async (req, res, next) => {
-  if (mongoose.connection.readyState !== 1) {
-    return res.status(200).json({ success: true, count: fallbackSkills.length, data: fallbackSkills });
-  }
-
-  try {
-    const skills = await Skill.find({ enabled: true }).sort({ category: 1, order: 1 });
-    res.status(200).json({ success: true, count: skills.length, data: skills });
-  } catch {
-    res.status(200).json({ success: true, count: fallbackSkills.length, data: fallbackSkills });
-  }
+  const skills = await Skill.find({ enabled: true }).sort({ category: 1, order: 1 });
+  res.status(200).json({ success: true, count: skills.length, data: skills });
 });
 
 
@@ -24,18 +16,8 @@ const getAllSkillsAdmin = asyncWrapper(async (req, res, next) => {
 });
 
 const createSkill = asyncWrapper(async (req, res, next) => {
-  if (mongoose.connection.readyState !== 1) {
-    const newSkill = { _id: 'skill-' + Date.now(), ...req.body };
-    return res.status(201).json({ success: true, data: newSkill });
-  }
-
-  try {
-    const skill = await Skill.create(req.body);
-    res.status(201).json({ success: true, data: skill });
-  } catch {
-    const newSkill = { _id: 'skill-' + Date.now(), ...req.body };
-    res.status(201).json({ success: true, data: newSkill });
-  }
+  const skill = await Skill.create(req.body);
+  res.status(201).json({ success: true, data: skill });
 });
 
 

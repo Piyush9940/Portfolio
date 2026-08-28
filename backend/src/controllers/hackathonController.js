@@ -5,16 +5,8 @@ const ApiError = require('../utils/apiError');
 const { fallbackHackathons } = require('../utils/dbFallbackData');
 
 const getHackathons = asyncWrapper(async (req, res, next) => {
-  if (mongoose.connection.readyState !== 1) {
-    return res.status(200).json({ success: true, count: fallbackHackathons.length, data: fallbackHackathons });
-  }
-
-  try {
-    const hackathons = await Hackathon.find({ enabled: true }).sort({ order: 1 });
-    res.status(200).json({ success: true, count: hackathons.length, data: hackathons });
-  } catch {
-    res.status(200).json({ success: true, count: fallbackHackathons.length, data: fallbackHackathons });
-  }
+  const hackathons = await Hackathon.find({ enabled: true }).sort({ order: 1 });
+  res.status(200).json({ success: true, count: hackathons.length, data: hackathons });
 });
 
 

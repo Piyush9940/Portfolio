@@ -1,76 +1,39 @@
-const mongoose = require('mongoose');
 const Project = require('../models/Project');
 const asyncWrapper = require('../utils/asyncWrapper');
 const ApiError = require('../utils/apiError');
-const { fallbackProjects } = require('../utils/dbFallbackData');
 
 const getProjects = asyncWrapper(async (req, res, next) => {
-  if (mongoose.connection.readyState !== 1) {
-    let result = fallbackProjects;
-    const { category } = req.query;
-    if (category && category !== 'All') {
-      result = result.filter((p) => p.category.includes(category));
-    }
-    return res.status(200).json({ success: true, count: result.length, data: result });
+  const { category, featured, status } = req.query;
+  const filter = { enabled: true };
+
+  if (category && category !== 'All') {
+    filter.category = { $in: [category] };
+  }
+  if (featured === 'true') {
+    filter.featured = true;
+  }
+  if (status) {
+    filter.status = status;
   }
 
-  try {
-    const { category, featured, status } = req.query;
-    const filter = { enabled: true };
-
-    if (category && category !== 'All') {
-      filter.category = { $in: [category] };
-    }
-    if (featured === 'true') {
-      filter.featured = true;
-    }
-    if (status) {
-      filter.status = status;
-    }
-
-    const projects = await Project.find(filter).sort({ order: 1, createdAt: -1 });
-    res.status(200).json({ success: true, count: projects.length, data: projects });
-  } catch {
-    res.status(200).json({ success: true, count: fallbackProjects.length, data: fallbackProjects });
-  }
+  const projects = await Project.find(filter).sort({ order: 1, createdAt: -1 });
+  res.status(200).json({ success: true, count: projects.length, data: projects });
 });
 
 const getFeaturedProjects = asyncWrapper(async (req, res, next) => {
-  if (mongoose.connection.readyState !== 1) {
-    const featured = fallbackProjects.filter((p) => p.featured);
-    return res.status(200).json({ success: true, count: featured.length, data: featured });
-  }
-
-  try {
-    const projects = await Project.find({ enabled: true, featured: true }).sort({
-      order: 1,
-      createdAt: -1,
-    });
-    res.status(200).json({ success: true, count: projects.length, data: projects });
-  } catch {
-    const featured = fallbackProjects.filter((p) => p.featured);
-    res.status(200).json({ success: true, count: featured.length, data: featured });
-  }
+  const projects = await Project.find({ enabled: true, featured: true }).sort({
+    order: 1,
+    createdAt: -1,
+  });
+  res.status(200).json({ success: true, count: projects.length, data: projects });
 });
 
 const getProjectBySlug = asyncWrapper(async (req, res, next) => {
-  if (mongoose.connection.readyState !== 1) {
-    const p = fallbackProjects.find((item) => item.slug === req.params.slug);
-    if (!p) return next(new ApiError(404, 'Project not found'));
-    return res.status(200).json({ success: true, data: p });
+  const project = await Project.findOne({ slug: req.params.slug, enabled: true });
+  if (!project) {
+    return next(new ApiError(404, 'Project not found'));
   }
-
-  try {
-    const project = await Project.findOne({ slug: req.params.slug, enabled: true });
-    if (!project) {
-      return next(new ApiError(404, 'Project not found'));
-    }
-    res.status(200).json({ success: true, data: project });
-  } catch {
-    const p = fallbackProjects.find((item) => item.slug === req.params.slug);
-    if (!p) return next(new ApiError(404, 'Project not found'));
-    res.status(200).json({ success: true, data: p });
-  }
+  res.status(200).json({ success: true, data: project });
 });
 
 
@@ -88,18 +51,8 @@ const createProject = asyncWrapper(async (req, res, next) => {
       .replace(/(^-|-$)+/g, '');
   }
 
-  if (mongoose.connection.readyState !== 1) {
-    const newProj = { _id: 'proj-' + Date.now(), ...req.body, status: req.body.status || 'Completed' };
-    return res.status(201).json({ success: true, data: newProj });
-  }
-
-  try {
-    const project = await Project.create(req.body);
-    res.status(201).json({ success: true, data: project });
-  } catch (err) {
-    const newProj = { _id: 'proj-' + Date.now(), ...req.body, status: req.body.status || 'Completed' };
-    res.status(201).json({ success: true, data: newProj });
-  }
+  const project = await Project.create(req.body);
+  res.status(201).json({ success: true, data: project });
 });
 
 

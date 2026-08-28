@@ -5,16 +5,8 @@ const ApiError = require('../utils/apiError');
 const { fallbackSections } = require('../utils/dbFallbackData');
 
 const getSections = asyncWrapper(async (req, res, next) => {
-  if (mongoose.connection.readyState !== 1) {
-    return res.status(200).json({ success: true, count: fallbackSections.length, data: fallbackSections });
-  }
-
-  try {
-    const sections = await Section.find({ enabled: true, showOnHomepage: true }).sort({ order: 1 });
-    res.status(200).json({ success: true, count: sections.length, data: sections });
-  } catch {
-    res.status(200).json({ success: true, count: fallbackSections.length, data: fallbackSections });
-  }
+  const sections = await Section.find({ enabled: true, showOnHomepage: true }).sort({ order: 1 });
+  res.status(200).json({ success: true, count: sections.length, data: sections });
 });
 
 

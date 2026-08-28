@@ -10,34 +10,23 @@ const submitContact = asyncWrapper(async (req, res, next) => {
     return next(new ApiError(400, 'All contact form fields are required'));
   }
 
-  if (mongoose.connection.readyState !== 1) {
-    return res.status(201).json({
-      success: true,
-      message: 'Thank you for reaching out! Your message has been received.',
-      data: { name, email, subject, message, read: false, replied: false, createdAt: new Date() },
-    });
+  const emailRegex = /^\S+@\S+\.\S+$/;
+  if (!emailRegex.test(String(email).trim())) {
+    return next(new ApiError(400, 'Please enter a valid email address'));
   }
 
-  try {
-    const contactMessage = await ContactMessage.create({
-      name,
-      email,
-      subject,
-      message,
-    });
+  const contactMessage = await ContactMessage.create({
+    name: String(name).trim(),
+    email: String(email).trim(),
+    subject: String(subject).trim(),
+    message: String(message).trim(),
+  });
 
-    res.status(201).json({
-      success: true,
-      message: 'Thank you for reaching out! Your message has been received.',
-      data: contactMessage,
-    });
-  } catch (err) {
-    res.status(201).json({
-      success: true,
-      message: 'Thank you for reaching out! Your message has been received.',
-      data: { name, email, subject, message, read: false, replied: false, createdAt: new Date() },
-    });
-  }
+  res.status(201).json({
+    success: true,
+    message: 'Thank you for reaching out! Your message has been received.',
+    data: contactMessage,
+  });
 });
 
 

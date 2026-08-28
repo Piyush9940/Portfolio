@@ -5,16 +5,8 @@ const ApiError = require('../utils/apiError');
 const { fallbackAchievements } = require('../utils/dbFallbackData');
 
 const getAchievements = asyncWrapper(async (req, res, next) => {
-  if (mongoose.connection.readyState !== 1) {
-    return res.status(200).json({ success: true, count: fallbackAchievements.length, data: fallbackAchievements });
-  }
-
-  try {
-    const achievements = await Achievement.find({ enabled: true }).sort({ order: 1 });
-    res.status(200).json({ success: true, count: achievements.length, data: achievements });
-  } catch {
-    res.status(200).json({ success: true, count: fallbackAchievements.length, data: fallbackAchievements });
-  }
+  const achievements = await Achievement.find({ enabled: true }).sort({ order: 1 });
+  res.status(200).json({ success: true, count: achievements.length, data: achievements });
 });
 
 

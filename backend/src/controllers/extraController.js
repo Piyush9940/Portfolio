@@ -18,22 +18,12 @@ const mongoose = require('mongoose');
 const { fallbackStatistics } = require('../utils/dbFallbackData');
 
 // Helper generator for CRUD controllers
-const createCrud = (Model, fallbackData = null) => ({
+const createCrud = (Model) => ({
   getPublic: asyncWrapper(async (req, res, next) => {
-    if (mongoose.connection.readyState !== 1 && fallbackData) {
-      return res.status(200).json({ success: true, count: fallbackData.length, data: fallbackData });
-    }
-    try {
-      const filter = { enabled: true };
-      if (Model.schema.paths.approved) filter.approved = true;
-      const data = await Model.find(filter).sort({ order: 1, createdAt: -1 });
-      res.status(200).json({ success: true, count: data.length, data });
-    } catch {
-      if (fallbackData) {
-        return res.status(200).json({ success: true, count: fallbackData.length, data: fallbackData });
-      }
-      res.status(200).json({ success: true, count: 0, data: [] });
-    }
+    const filter = { enabled: true };
+    if (Model.schema.paths.approved) filter.approved = true;
+    const data = await Model.find(filter).sort({ order: 1, createdAt: -1 });
+    res.status(200).json({ success: true, count: data.length, data });
   }),
 
   getAllAdmin: asyncWrapper(async (req, res, next) => {

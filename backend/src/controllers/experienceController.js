@@ -5,16 +5,8 @@ const ApiError = require('../utils/apiError');
 const { fallbackExperiences } = require('../utils/dbFallbackData');
 
 const getExperiences = asyncWrapper(async (req, res, next) => {
-  if (mongoose.connection.readyState !== 1) {
-    return res.status(200).json({ success: true, count: fallbackExperiences.length, data: fallbackExperiences });
-  }
-
-  try {
-    const experiences = await Experience.find({ enabled: true }).sort({ order: 1, createdAt: -1 });
-    res.status(200).json({ success: true, count: experiences.length, data: experiences });
-  } catch {
-    res.status(200).json({ success: true, count: fallbackExperiences.length, data: fallbackExperiences });
-  }
+  const experiences = await Experience.find({ enabled: true }).sort({ order: 1, createdAt: -1 });
+  res.status(200).json({ success: true, count: experiences.length, data: experiences });
 });
 
 
